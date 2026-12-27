@@ -6,7 +6,6 @@ import { Jku } from "../common/jku";
 import { SearchApi } from "./searchApi";
 import { IndexDto } from "../common/dto";
 import { LogUtils } from "../common/utils";
-import { ApiResponse } from "../common/types";
 import {
   TeaserState as TSt,
   ButtonState as BSt,
@@ -162,7 +161,7 @@ export class App {
     }
 
     // perform user query
-    const result: ApiResponse | null = app.searchApi.searchFreeRooms(query);
+    const result = app.searchApi.searchFreeRooms(query);
     if (app.debugMode) console.log("result", result);
 
     if (result == null) {
@@ -178,7 +177,12 @@ export class App {
     }
 
     // show result status
-    if (result.length > 0) {
+    if (result === "no-data") {
+      app.frontend.render(
+        "😟 Sorry, we don't have data for this day",
+        TSt.NoResult,
+      );
+    } else if (result.length > 0) {
       app.frontend.render(
         "😊 These rooms are not used for classes at this time",
         TSt.Success,
@@ -187,7 +191,7 @@ export class App {
       );
     } else {
       app.frontend.render(
-        "😟 Sorry, we don't have data for this day",
+        "😟 No rooms are free during the selected time",
         TSt.NoResult,
       );
     }

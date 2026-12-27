@@ -17,8 +17,9 @@ export class SearchApi {
    * Search the index for free rooms
    *
    * @param query The user query object
+   * @returns Matching rooms, "no-data" for an unindexed day, or null on error
    */
-  public searchFreeRooms(query: ApiQuery): ApiResponse | null {
+  public searchFreeRooms(query: ApiQuery): ApiResponse | "no-data" | null {
     try {
       const atLeastUntil = query.to != null;
       const day: string = query.day.format(DAY_KEY_FORMAT);
@@ -28,7 +29,7 @@ export class SearchApi {
         : -1;
 
       // check if we got any data for the requested day
-      if (!(day in this.index.available)) return [];
+      if (!(day in this.index.available)) return "no-data";
 
       // check if the desired interval is bookable
       if (
