@@ -6,7 +6,6 @@ import { Jku } from "../common/jku";
 import { SearchApi } from "./searchApi";
 import { IndexDto } from "../common/dto";
 import { LogUtils } from "../common/utils";
-import { ApiResponse } from "../common/types";
 import {
   TeaserState as TSt,
   ButtonState as BSt,
@@ -162,10 +161,10 @@ export class App {
     }
 
     // perform user query
-    const result: ApiResponse | null = app.searchApi.searchFreeRooms(query);
+    const result = app.searchApi.searchFreeRooms(query);
     if (app.debugMode) console.log("result", result);
 
-    if (result == null) {
+    if (!result.ok && result.error === "search-failed") {
       LogUtils.error(
         "err::searchApi",
         "the search algorithm could not process the query",
@@ -178,16 +177,21 @@ export class App {
     }
 
     // show result status
-    if (result.length > 0) {
+    if (!result.ok) {
+      app.frontend.render(
+        "😟 Sorry, we don't have data for this day",
+        TSt.NoResult,
+      );
+    } else if (result.data.length > 0) {
       app.frontend.render(
         "😊 These rooms are not used for classes at this time",
         TSt.Success,
-        result,
+        result.data,
         animate,
       );
     } else {
       app.frontend.render(
-        "😟 Sorry, we don't have data for this day",
+        "😟 No rooms are free during the selected time",
         TSt.NoResult,
       );
     }

@@ -17,7 +17,7 @@ dayjs.extend(relativeTime);
 
 import { DATEPICKER_LANGUAGE } from "./language";
 import { LogUtils, TimeUtils } from "../../common/utils";
-import { ApiQuery, ApiResponse, Day, Time } from "../../common/types";
+import { ApiQuery, FreeRoom, Day, Time } from "../../common/types";
 
 /**
  * Represents the color of the teaser block
@@ -106,7 +106,7 @@ export class Frontend {
   public render(
     text: string | null = null,
     color: TeaserState = TeaserState.NoResult,
-    result: ApiResponse | null = null,
+    result: FreeRoom[] | null = null,
     animate = false,
   ): void {
     this.renderTeaser(text, color);
@@ -214,8 +214,8 @@ export class Frontend {
     }
   }
 
-  private renderTable(result: ApiResponse | null, animate = false) {
-    if (!result || (result as ApiResponse).length === 0) {
+  private renderTable(result: FreeRoom[] | null, animate = false) {
+    if (!result || result.length === 0) {
       this.elements.results.hide();
       this.elements.results.css("opacity", "0");
       this.elements.resultsTable.hide();
@@ -226,7 +226,7 @@ export class Frontend {
     const doc = document;
     const fragment = doc.createDocumentFragment();
 
-    for (const room of result as ApiResponse) {
+    for (const room of result) {
       const from = room.match[0];
       const to = room.match[1];
 

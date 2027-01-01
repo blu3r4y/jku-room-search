@@ -17,8 +17,9 @@ export class SearchApi {
    * Search the index for free rooms
    *
    * @param query The user query object
+   * @returns Matching rooms, or "no-data" for an unindexed day, or "search-failed"
    */
-  public searchFreeRooms(query: ApiQuery): ApiResponse | null {
+  public searchFreeRooms(query: ApiQuery): ApiResponse {
     try {
       const atLeastUntil = query.to != null;
       const day: string = query.day.format(DAY_KEY_FORMAT);
@@ -28,7 +29,8 @@ export class SearchApi {
         : -1;
 
       // check if we got any data for the requested day
-      if (!(day in this.index.available)) return [];
+      if (!(day in this.index.available))
+        return { ok: false, error: "no-data" };
 
       // check if the desired interval is bookable
       if (
@@ -40,10 +42,10 @@ export class SearchApi {
           "err::unbookableInterval",
           "tried to query an unbookable interval",
         );
-        return null;
+        return { ok: false, error: "search-failed" };
       }
 
-      const result: ApiResponse = [];
+      const result: FreeRoom[] = [];
       const cursor = this.index.available[day];
 
       // if this entire day is free (which is indicated by an empty dict)
@@ -74,10 +76,10 @@ export class SearchApi {
       result.sort((e, f) => e.match[0].subtract(f.match[0]).asMilliseconds());
       result.sort((e, f) => f.match[1].subtract(e.match[1]).asMilliseconds());
 
-      return result;
+      return { ok: true, data: result };
     } catch (e) {
       LogUtils.error("err::searchFail", (e as Error).message);
-      return null;
+      return { ok: false, error: "search-failed" };
     }
   }
 
