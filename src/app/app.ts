@@ -164,7 +164,7 @@ export class App {
     const result = app.searchApi.searchFreeRooms(query);
     if (app.debugMode) console.log("result", result);
 
-    if (result == null) {
+    if (!result.ok && result.error === "search-failed") {
       LogUtils.error(
         "err::searchApi",
         "the search algorithm could not process the query",
@@ -177,16 +177,16 @@ export class App {
     }
 
     // show result status
-    if (result === "no-data") {
+    if (!result.ok) {
       app.frontend.render(
         "😟 Sorry, we don't have data for this day",
         TSt.NoResult,
       );
-    } else if (result.length > 0) {
+    } else if (result.data.length > 0) {
       app.frontend.render(
         "😊 These rooms are not used for classes at this time",
         TSt.Success,
-        result,
+        result.data,
         animate,
       );
     } else {

@@ -21,9 +21,11 @@ export declare interface ApiQuery {
 }
 
 /**
- * Array of free rooms
+ * Outcome of a query: either the free rooms, or the reason why there is no answer
  */
-export type ApiResponse = FreeRoom[];
+export type ApiResponse =
+  | { ok: true; data: FreeRoom[] }
+  | { ok: false; error: "no-data" | "search-failed" };
 
 /**
  * Single free room entry
