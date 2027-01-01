@@ -133,8 +133,6 @@ export class App {
    * @param scroll Whether to scroll to the anchor element
    */
   private static handleSearchEvent(app: App, animate = false, scroll = false) {
-    if (animate) app.frontend.renderButton(BSt.Spinning);
-
     // get user query
     const query = app.frontend.getQuery();
     if (app.debugMode) console.log("query", query);
@@ -175,6 +173,9 @@ export class App {
       );
       return;
     }
+
+    // spin only once no early return can leave the button stuck
+    if (animate) app.frontend.renderButton(BSt.Spinning);
 
     // show result status
     if (!result.ok) {
